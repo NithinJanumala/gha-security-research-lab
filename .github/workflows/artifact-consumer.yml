@@ -1,0 +1,32 @@
+
+name: Artifact Consumer Lab
+
+on:
+  workflow_run:
+    workflows: ["Artifact Producer Lab"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  consume:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download artifact from producer run
+        uses: actions/download-artifact@v4
+        with:
+          name: research-test-artifact
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+          path: downloaded
+
+      - name: Verify harmless artifact
+        shell: bash
+        run: |
+          test -f downloaded/test.txt
+          grep -Fxq "INERT_TEST_MARKER_123" downloaded/test.txt
+          echo "Artifact content verified successfully"
