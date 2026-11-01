@@ -1,0 +1,25 @@
+
+name: Artifact Producer Lab
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Create harmless test artifact
+        run: |
+          mkdir -p output
+          echo "INERT_TEST_MARKER_123" > output/test.txt
+
+      - name: Upload test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-test-artifact
+          path: output/test.txt
+          retention-days: 1
