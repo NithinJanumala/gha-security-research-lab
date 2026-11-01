@@ -1,0 +1,30 @@
+
+name: Unsafe Artifact Consumer Fixture
+
+on:
+  workflow_run:
+    workflows: ["Artifact Producer Lab"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  consume:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: research-test-artifact
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+          path: downloaded
+
+      - name: Execute downloaded script
+        shell: bash
+        run: |
+          bash downloaded/test.txt
