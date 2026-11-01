@@ -1,0 +1,36 @@
+
+name: zizmor Fixture Comparison
+
+on:
+  push:
+    branches:
+      - experiment/artifact-paths
+    paths:
+      - ".github/workflows/zizmor-comparison.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Scan safe fixture
+        uses: zizmorcore/zizmor-action@53290badfa369cb0bf7ad16342cb62c2fa47ac7b
+        continue-on-error: true
+        with:
+          advanced-security: false
+          inputs: research/fixtures/safe-consumer.yml
+
+      - name: Scan unsafe fixture
+        uses: zizmorcore/zizmor-action@53290badfa369cb0bf7ad16342cb62c2fa47ac7b
+        continue-on-error: true
+        with:
+          advanced-security: false
+          inputs: research/fixtures/unsafe-consumer.yml
